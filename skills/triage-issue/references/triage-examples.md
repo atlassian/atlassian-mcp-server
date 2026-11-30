@@ -242,8 +242,7 @@ Should I create a new issue with this context?
 
 If creating an issue fails due to required fields:
 
-1. **Check what fields are required.** `getJiraIssueTypeMetaWithFields` is not a primary tool, so
-   run it through `execute`:
+1. **Check what fields are required.** Call `getJiraIssueTypeMetaWithFields` directly when exposed; otherwise discover it and use the matching runner:
 ```
 getJiraIssueTypeMetaWithFields(
   cloudId="...",

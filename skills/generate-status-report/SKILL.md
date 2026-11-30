@@ -246,8 +246,7 @@ following the spec returned by `getContentFormatGuide`. Use:
 
 If the user doesn't specify a Confluence space:
 
-1. Use `listConfluenceSpaces` to list available spaces. This is not a primary tool, so run it
-   through `execute`: `listConfluenceSpaces(cloudId="...")`
+1. Use `listConfluenceSpaces` to list available spaces. Call it directly when exposed; otherwise discover it and use the matching runner: `listConfluenceSpaces(cloudId="...")`
 2. Look for spaces related to the project (matching project name or key)
 3. If unsure, ask the user which space to use
 4. Default to creating in the most relevant team or project space
@@ -350,7 +349,7 @@ Use Executive Summary Format from templates. Create concise report with metrics,
 
 **Step 5 - Publish:**
 ```python
-# Find appropriate space (not a primary tool - run it through execute)
+# Find the space directly when exposed; otherwise use its discovered runner
 listConfluenceSpaces(cloudId="...")
 
 # Load authoring guidance before composing the body
