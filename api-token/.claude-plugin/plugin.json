@@ -1,0 +1,19 @@
+{
+  "name": "atlassian-api-token",
+  "displayName": "Atlassian MCP (API token)",
+  "description": "Same as the atlassian plugin, authenticated with an Atlassian API token or a service account API key instead of OAuth: for headless or CI use, without a browser, and for the Jira Service Management tools, which only support API token authentication. Install this one or the atlassian plugin, not both.",
+  "author": {
+    "name": "Atlassian"
+  },
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "userConfig": {
+    "authorization": {
+      "type": "string",
+      "title": "Authorization header",
+      "description": "\"Basic \" followed by base64(email:api_token) for a personal API token, or \"Bearer \" followed by the key for a service account API key. API token authentication must be enabled by an organization admin.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}
