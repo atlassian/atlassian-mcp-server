@@ -5,6 +5,6 @@
   "author": {
     "name": "Atlassian"
   },
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.claude-plugin/mcp-servers.json",
   "skills": "./skills/"
 }

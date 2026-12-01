@@ -173,7 +173,7 @@ This repository publishes the same MCP server and skills in several package form
 | Format | Manifest and configuration | Shared components |
 | --- | --- | --- |
 | [Agent Plugins v1](https://agent-plugins.org/) | [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json) | [`skills/`](skills/) |
-| Claude Code plugin | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
+| Claude Code plugin | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and [`.claude-plugin/mcp-servers.json`](.claude-plugin/mcp-servers.json) (the `.mcp.json` server plus an API token `headersHelper`) | [`scripts/mcp-auth-headers.sh`](scripts/mcp-auth-headers.sh) and [`skills/`](skills/) |
 | Cursor plugin | [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
 | Gemini Agent plugin | [`.gemini-plugin/plugin.json`](.gemini-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and the listed [`skills/`](skills/) |
 | Gemini CLI extension | [`gemini-extension.json`](gemini-extension.json) | MCP server configuration embedded in the manifest |
@@ -327,29 +327,38 @@ Two mechanisms are supported:
 * **Admin enablement required:** An organization admin must enable API token authentication for the Atlassian MCP Server (**Atlassian Administration → Rovo → Rovo MCP server → Authentication**).
 * **Scoped token required:** Create a personal API token, or ask your admin for a service account API key, with the scopes required for the tools and data you need to access.
 * **Configuration guide:** [Configure authentication via API token](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/configuring-authentication-via-api-token/)
+* **Admin setting reference:** [Control Atlassian MCP Server settings: Configure authentication](https://support.atlassian.com/security-and-access-policies/docs/control-atlassian-rovo-mcp-server-settings/#Configure-authentication)
 
-#### With the Claude Code plugin
+#### Client configuration with an API token
 
-The plugin uses OAuth unless an API token is configured in a file it reads at connection time:
-`~/.config/atlassian-mcp/authorization` (or `$XDG_CONFIG_HOME/atlassian-mcp/authorization`, or
-`$ATLASSIAN_MCP_CONFIG_DIR/authorization`). Its first line is the full header value. Create it in your
-own terminal, so the token stays out of your shell history and out of any AI session:
+Use the full header value: `Basic <base64 of email:api_token>` for a personal API token, or
+`Bearer <api_key>` for a service account API key. Create it in your own terminal, so the token stays
+out of your shell history and out of any AI session:
 
 ```bash
-umask 077 && mkdir -p ~/.config/atlassian-mcp
 read -rp "Atlassian email: " email; read -rsp "API token: " token; echo
-printf 'Basic %s\n' "$(printf '%s:%s' "$email" "$token" | base64 | tr -d '\n')" > ~/.config/atlassian-mcp/authorization
-unset token
+export ATLASSIAN_MCP_AUTHORIZATION="Basic $(printf '%s:%s' "$email" "$token" | base64 | tr -d '\n')"; unset token
 ```
 
-For a service account API key, the line is `Bearer <api_key>` instead. Delete the file to go back to
-OAuth. If a session already shows the server as needing authentication, reconnect it from `/mcp`.
+How each client takes it, and what happens to OAuth:
 
-The header comes from [`scripts/mcp-auth-headers.sh`](scripts/mcp-auth-headers.sh), the plugin's
-`headersHelper`. A static `"Authorization": "${VAR}"` header would not do: Claude Code turns OAuth off
-for a server as soon as its configuration sets an `Authorization` header, even an empty one, and a
-plugin's helper does not receive environment variables whose names look like credentials.
-* **Admin setting reference:** [Control Atlassian MCP Server settings: Configure authentication](https://support.atlassian.com/security-and-access-policies/docs/control-atlassian-rovo-mcp-server-settings/#Configure-authentication)
+| Client | API token configuration | Without a token |
+| --- | --- | --- |
+| Claude Code plugin | First line of `~/.config/atlassian-mcp/authorization` (or under `$XDG_CONFIG_HOME/atlassian-mcp/` or `$ATLASSIAN_MCP_CONFIG_DIR/`), file mode `600`: `umask 077 && mkdir -p ~/.config/atlassian-mcp && printf '%s\n' "$ATLASSIAN_MCP_AUTHORIZATION" > ~/.config/atlassian-mcp/authorization` | OAuth. Delete the file to go back to OAuth; if a session already shows the server as needing authentication, reconnect it from `/mcp`. |
+| Claude Code, server added by hand | `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp --header "Authorization: $ATLASSIAN_MCP_AUTHORIZATION"` | A configured `Authorization` header turns OAuth off for that server: add it without `--header` to use OAuth. |
+| Codex | `config.toml`: `[mcp_servers.atlassian]` with `url = "https://mcp.atlassian.com/v2/mcp"` and `env_http_headers = { Authorization = "ATLASSIAN_MCP_AUTHORIZATION" }` | OAuth (`codex mcp login atlassian`): the header is dropped when the variable is unset or empty. |
+| VS Code / GitHub Copilot | `mcp.json`: an input `{ "type": "promptString", "id": "atlassian-authorization", "password": true }` and `"headers": { "Authorization": "${input:atlassian-authorization}" }` | OAuth, which replaces the header when the server rejects it. |
+| Gemini CLI | `settings.json`: `"headers": { "Authorization": "${GEMINI_CLI_ATLASSIAN_AUTHORIZATION}" }`. Gemini CLI empties variables whose names contain `AUTH`, `TOKEN` or `KEY` unless they start with `GEMINI_CLI_`. | Remove the header and run `/mcp auth atlassian`. |
+| Clients with stdio only (e.g. Claude Desktop) | [`mcp-remote`](https://github.com/geelen/mcp-remote) with `--header-file`, which keeps the token out of the process arguments | OAuth through `mcp-remote` when it is run without a header. |
+| Cursor | `mcp.json`: `"headers": { "Authorization": "${env:ATLASSIAN_MCP_AUTHORIZATION}" }`. Known Cursor issue: when a server advertises OAuth discovery, as this one does, Cursor starts OAuth and does not use the header ([forum thread](https://forum.cursor.com/t/mcp-headers-config-ignored-when-server-has-oauth-discovery/156054)). | OAuth. |
+
+The Claude Code plugin reads the file through [`scripts/mcp-auth-headers.sh`](scripts/mcp-auth-headers.sh),
+its `headersHelper`, declared in [`.claude-plugin/mcp-servers.json`](.claude-plugin/mcp-servers.json).
+That file only adds the helper to the shared [`.mcp.json`](.mcp.json) entry, which the Cursor and Gemini
+Agent plugins keep reading unchanged. A static `"Authorization": "${VAR}"` header would not do: Claude
+Code turns OAuth off for a server as soon as its configuration sets an `Authorization` header, even an
+empty one, and a plugin's helper does not receive environment variables whose names look like
+credentials.
 
 ---
 
