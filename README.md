@@ -174,7 +174,6 @@ This repository publishes the same MCP server and skills in several package form
 | --- | --- | --- |
 | [Agent Plugins v1](https://agent-plugins.org/) | [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json) | [`skills/`](skills/) |
 | Claude Code plugin | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
-| Claude Code plugin, API token variant | [`api-token/.claude-plugin/plugin.json`](api-token/.claude-plugin/plugin.json), listed in the same [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | [`api-token/.mcp.json`](api-token/.mcp.json) and [`skills/`](skills/) (through the `api-token/skills` link) |
 | Cursor plugin | [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
 | Gemini Agent plugin | [`.gemini-plugin/plugin.json`](.gemini-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and the listed [`skills/`](skills/) |
 | Gemini CLI extension | [`gemini-extension.json`](gemini-extension.json) | MCP server configuration embedded in the manifest |
@@ -331,24 +330,25 @@ Two mechanisms are supported:
 
 #### With the Claude Code plugin
 
-The marketplace lists a second plugin, `atlassian-api-token`: the same skills, with the server
-authenticated by an API token instead of OAuth. Install it **instead of** `atlassian`, not alongside
-it:
+The plugin uses OAuth unless an API token is configured in a file it reads at connection time:
+`~/.config/atlassian-mcp/authorization` (or `$XDG_CONFIG_HOME/atlassian-mcp/authorization`, or
+`$ATLASSIAN_MCP_CONFIG_DIR/authorization`). Its first line is the full header value. Create it in your
+own terminal, so the token stays out of your shell history and out of any AI session:
 
+```bash
+umask 077 && mkdir -p ~/.config/atlassian-mcp
+read -rp "Atlassian email: " email; read -rsp "API token: " token; echo
+printf 'Basic %s\n' "$(printf '%s:%s' "$email" "$token" | base64 | tr -d '\n')" > ~/.config/atlassian-mcp/authorization
+unset token
 ```
-/plugin marketplace add atlassian/atlassian-mcp-server
-/plugin install atlassian-api-token@atlassian
-```
 
-Claude Code asks for the **Authorization header** value when the plugin is enabled — `Basic ` followed
-by `base64(email:api_token)` for a personal API token, or `Bearer ` followed by the key for a service
-account API key — and keeps it in its secure credential store, not in `settings.json`. Change it later
-with `/plugin configure atlassian-api-token@atlassian`. For a non-interactive setup:
-`claude plugin install atlassian-api-token@atlassian --config 'authorization=Bearer <api_key>'`.
+For a service account API key, the line is `Bearer <api_key>` instead. Delete the file to go back to
+OAuth. If a session already shows the server as needing authentication, reconnect it from `/mcp`.
 
-Why a separate plugin rather than an option of the `atlassian` one: Claude Code does not fall back to
-OAuth for a server whose configuration sets an `Authorization` header, even an empty one, so a single
-plugin cannot offer both.
+The header comes from [`scripts/mcp-auth-headers.sh`](scripts/mcp-auth-headers.sh), the plugin's
+`headersHelper`. A static `"Authorization": "${VAR}"` header would not do: Claude Code turns OAuth off
+for a server as soon as its configuration sets an `Authorization` header, even an empty one, and a
+plugin's helper does not receive environment variables whose names look like credentials.
 * **Admin setting reference:** [Control Atlassian MCP Server settings: Configure authentication](https://support.atlassian.com/security-and-access-policies/docs/control-atlassian-rovo-mcp-server-settings/#Configure-authentication)
 
 ---

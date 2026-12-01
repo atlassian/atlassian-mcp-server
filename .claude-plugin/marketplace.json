@@ -19,19 +19,6 @@
       "source": "./",
       "category": "productivity",
       "homepage": "https://github.com/atlassian/atlassian-mcp-server"
-    },
-    {
-      "name": "atlassian-api-token",
-      "displayName": "Atlassian MCP (API token)",
-      "description": "Same as the atlassian plugin, authenticated with an Atlassian API token or a service account API key instead of OAuth: for headless or CI use, without a browser, and for the Jira Service Management tools, which only support API token authentication. Install this one or the atlassian plugin, not both.",
-      "version": "1.0.0",
-      "author": {
-        "name": "Atlassian",
-        "email": "support@atlassian.com"
-      },
-      "source": "./api-token",
-      "category": "productivity",
-      "homepage": "https://github.com/atlassian/atlassian-mcp-server"
     }
   ]
 }
