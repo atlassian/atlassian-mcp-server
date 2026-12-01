@@ -336,7 +336,8 @@ Use the full header value: `Basic <base64 of email:api_token>` for a personal AP
 out of your shell history and out of any AI session:
 
 ```bash
-read -rp "Atlassian email: " email; read -rsp "API token: " token; echo
+printf 'Atlassian email: '; read -r email
+printf 'API token: '; read -rs token; echo
 export ATLASSIAN_MCP_AUTHORIZATION="Basic $(printf '%s:%s' "$email" "$token" | base64 | tr -d '\n')"; unset token
 ```
 
@@ -344,7 +345,7 @@ How each client takes it, and what happens to OAuth:
 
 | Client | API token configuration | Without a token |
 | --- | --- | --- |
-| Claude Code plugin | First line of `~/.config/atlassian-mcp/authorization` (or under `$XDG_CONFIG_HOME/atlassian-mcp/` or `$ATLASSIAN_MCP_CONFIG_DIR/`), file mode `600`: `umask 077 && mkdir -p ~/.config/atlassian-mcp && printf '%s\n' "$ATLASSIAN_MCP_AUTHORIZATION" > ~/.config/atlassian-mcp/authorization` | OAuth. Delete the file to go back to OAuth; if a session already shows the server as needing authentication, reconnect it from `/mcp`. |
+| Claude Code plugin | First line of an `authorization` file, see [below](#claude-code-plugin-with-an-api-token) | OAuth. |
 | Claude Code, server added by hand | `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp --header "Authorization: $ATLASSIAN_MCP_AUTHORIZATION"` | A configured `Authorization` header turns OAuth off for that server: add it without `--header` to use OAuth. |
 | Codex | `config.toml`: `[mcp_servers.atlassian]` with `url = "https://mcp.atlassian.com/v2/mcp"` and `env_http_headers = { Authorization = "ATLASSIAN_MCP_AUTHORIZATION" }` | OAuth (`codex mcp login atlassian`): the header is dropped when the variable is unset or empty. |
 | VS Code / GitHub Copilot | `mcp.json`: an input `{ "type": "promptString", "id": "atlassian-authorization", "password": true }` and `"headers": { "Authorization": "${input:atlassian-authorization}" }` | OAuth, which replaces the header when the server rejects it. |
@@ -359,6 +360,24 @@ Agent plugins keep reading unchanged. A static `"Authorization": "${VAR}"` heade
 Code turns OAuth off for a server as soon as its configuration sets an `Authorization` header, even an
 empty one, and a plugin's helper does not receive environment variables whose names look like
 credentials.
+
+##### Claude Code plugin with an API token
+
+The plugin reads `$ATLASSIAN_MCP_CONFIG_DIR/authorization` if that variable is set, otherwise
+`$XDG_CONFIG_HOME/atlassian-mcp/authorization`, otherwise `~/.config/atlassian-mcp/authorization`.
+Write the header value there, readable by you only:
+
+```bash
+dir="${ATLASSIAN_MCP_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/atlassian-mcp}"
+(umask 077 && mkdir -p "$dir" && printf '%s\n' "$ATLASSIAN_MCP_AUTHORIZATION" > "$dir/authorization") && chmod 600 "$dir/authorization"
+```
+
+- While the file exists, Claude Code uses it instead of OAuth: an expired or revoked token shows as an
+  authentication error until you replace or delete the file. Delete it to go back to OAuth.
+- If a session already shows the server as needing authentication, reconnect it from `/mcp` after
+  creating the file.
+- The helper is a POSIX `sh` script. Where `sh` is not available (Windows without Git Bash or WSL), it
+  cannot run: Claude Code logs the error and the plugin stays on OAuth.
 
 ---
 
