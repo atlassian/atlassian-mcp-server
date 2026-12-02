@@ -25,13 +25,20 @@ operation name and put its arguments in `inputs`.
    For SQL, filter to tables if the schema supports it. Use a small page
    and the `filters` object
    `{"operator":"exact","field":"entity_type","value":"table"}`.
-   Start at page 1 and use the returned next page with the same query, filter,
-   and limit if needed. Stop when the resource is identified or paging ends.
+   Start at page 1. If you need more candidates, use the result's
+   `meta.next_page` as `page`. If the next page is missing and the current
+   page is below `total_pages`, increment `page` by one. Keep the same
+   `cloudId`, query, filter, and limit, and use the input types from the live
+   schema. Stop when you find the intended resource or reach the last page.
+   If paging metadata does not establish that you reached the last page,
+   report the search as incomplete.
 2. Compare title, description, integration, database, and schema. Ask the
    user to choose if several results still fit. Pass the matched resource's
    `id` to `getInsightsResource`. Use the full table name or verified
-   database, schema, and table metadata. Use the selected resource's
-   `integration` field as the integration ID for SQL.
+   database, schema, and table metadata. From the get result or matching
+   search hit, use `integration_id` or the string value of `integration` as
+   the connected integration ID. If neither field provides an ID, report
+   the missing integration and stop before running SQL.
 3. For source or dependency questions, pass the resource ID to
    `getInsightsResourceLineage`. Start with one hop in each direction and
    expand only where the question calls for it.
