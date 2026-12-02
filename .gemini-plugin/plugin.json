@@ -20,6 +20,7 @@
     "./skills/decision-trace/SKILL.md",
     "./skills/dependency-map/SKILL.md",
     "./skills/generate-status-report/SKILL.md",
+    "./skills/insights/SKILL.md",
     "./skills/jira-sprint-dashboard/SKILL.md",
     "./skills/search-company-knowledge/SKILL.md",
     "./skills/spec-to-backlog/SKILL.md",
