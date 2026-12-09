@@ -18,6 +18,7 @@ on the user's permissions, available Atlassian apps, and connected sources.
 | [`decision-trace`](decision-trace/SKILL.md) | Trace a decision, its alternatives, and later changes to source records. |
 | [`dependency-map`](dependency-map/SKILL.md) | Map dependencies, their direction, and blocked or at-risk work. |
 | [`how-it-works`](how-it-works/SKILL.md) | Explain product behavior from connected source code and supporting records. |
+| [`progress-update`](progress-update/SKILL.md) | Post a grounded progress comment to a Jira issue from a per-ticket work log that accumulates across agent sessions. |
 
 The workflows share [`teamwork-graph-context`](teamwork-graph-context/SKILL.md) for context
 gathering and [`atlassian-design`](atlassian-design/SKILL.md) for optional report exports.
