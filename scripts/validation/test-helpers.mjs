@@ -14,6 +14,7 @@ const fixtureEntries = [
   ".gemini-plugin",
   ".mcp.json",
   "assets",
+  "claude-hooks",
   "gemini-extension.json",
   "mcp.json",
   "plugin.json",
