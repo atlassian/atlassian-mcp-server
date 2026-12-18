@@ -151,7 +151,7 @@ Run these together with Step 3, each `search` with `mode: STANDARD` and `limit: 
 Then:
 
 - Keep a hit only if it's about the same behaviour (same feature and trigger). Drop sensitive results as `teamwork-graph-context` says, and drop direct and group messages.
-- **Read up to 3 docs in full**: those that make a claim about the behaviour. Support articles and customer-facing docs come first, then runbooks, then design pages. Read Confluence pages with `getConfluenceContent` (`content_format: markdown`, `detail: full`), and third-party docs (a public developer site, a Google Doc) with `getGraphObject`. If one won't hydrate, its snippet is the citable text, as `teamwork-graph-context` says.
+- **Read up to 3 docs in full**: those that make a claim about the behaviour. Support articles and customer-facing docs come first, then runbooks, then design pages. Read Confluence pages with `getConfluenceContent` (`content_format: markdown`, `detail: full`; a live doc rejects markdown with a 400, so repeat the call with `content_format: html`), and third-party docs (a public developer site, a Google Doc) with `getGraphObject`. If one won't hydrate, its snippet is the citable text, as `teamwork-graph-context` says.
 - **Compare every claim with the trace.** Each claim in a kept doc, ticket or message about how the behaviour works gets one row, so a doc with two claims gets two. Each row gets one of:
 
 | Finding | When | Lozenge |
