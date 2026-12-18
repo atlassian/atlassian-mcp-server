@@ -1,3 +1,4 @@
+import { promises as fs } from "node:fs";
 import path from "node:path";
 import { validateAgentSkills, validateComponentFrontmatter, validateSkillSize } from "./agent-skills.mjs";
 import {
@@ -14,6 +15,86 @@ import {
 
 const pluginNamePattern = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/;
 const marketplaceNamePattern = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
+// The server opens its Confluence creation guidance with this label and sends it only to sessions
+// that can create Confluence content. The session-start note must name the label and nothing more
+// specific, so it has no effect unless the server sent that guidance.
+const serverSectionLabel = "Confluence creation";
+const pluginRootFilePattern = /\$\{CLAUDE_PLUGIN_ROOT\}\/([^\s"']+)/g;
+
+async function validateClaudeHooks(validation, pluginDir, hooksField) {
+  // Claude Code and Cursor both load ./hooks/hooks.json by default and expect different output,
+  // so the Claude hooks live at their own path, named in the Claude manifest.
+  if (typeof hooksField !== "string" || !hooksField.startsWith("./")) {
+    addError(validation, 'Claude plugin manifest.hooks must be a relative path string starting with "./".');
+    return;
+  }
+  if (path.posix.normalize(hooksField) === "hooks/hooks.json") {
+    addError(validation, "Claude plugin manifest.hooks must not use ./hooks/hooks.json, which Cursor also loads.");
+    return;
+  }
+  if (!isSafeRelativePath(hooksField)) {
+    addError(validation, `Claude plugin manifest.hooks has invalid path "${hooksField}".`);
+    return;
+  }
+
+  const config = await readJsonFile(validation, path.resolve(pluginDir, hooksField), "Claude plugin hooks");
+  if (config === undefined) {
+    return;
+  }
+  if (!isPlainObject(config) || !isPlainObject(config.hooks)) {
+    addError(validation, 'Claude plugin hooks must contain a JSON object with a "hooks" object.');
+    return;
+  }
+
+  for (const [eventName, matchers] of Object.entries(config.hooks)) {
+    if (!Array.isArray(matchers)) {
+      addError(validation, `Claude plugin hooks.${eventName} must be an array.`);
+      continue;
+    }
+    for (const matcher of matchers) {
+      const handlers = isPlainObject(matcher) && Array.isArray(matcher.hooks) ? matcher.hooks : undefined;
+      if (!handlers) {
+        addError(validation, `Claude plugin hooks.${eventName} entries must each have a "hooks" array.`);
+        continue;
+      }
+      for (const handler of handlers) {
+        if (!isPlainObject(handler) || handler.type !== "command" || typeof handler.command !== "string") {
+          addError(validation, `Claude plugin hooks.${eventName} handlers must be commands with a "command" string.`);
+          continue;
+        }
+        for (const [, relativeFile] of handler.command.matchAll(pluginRootFilePattern)) {
+          await validateClaudeHookFile(validation, pluginDir, eventName, relativeFile);
+        }
+      }
+    }
+  }
+}
+
+async function validateClaudeHookFile(validation, pluginDir, eventName, relativeFile) {
+  if (!isSafeRelativePath(relativeFile)) {
+    addError(validation, `Claude plugin hooks.${eventName} references invalid path "${relativeFile}".`);
+    return;
+  }
+  let text;
+  try {
+    text = await fs.readFile(path.resolve(pluginDir, relativeFile), "utf8");
+  } catch {
+    addError(validation, `Claude plugin hooks.${eventName} references missing file "${relativeFile}".`);
+    return;
+  }
+  if (eventName !== "SessionStart") {
+    return;
+  }
+  if (text.trim().length === 0) {
+    addError(validation, `Claude plugin session-start note "${relativeFile}" is empty.`);
+  } else if (!text.includes(`"${serverSectionLabel}" section`)) {
+    addError(
+      validation,
+      `Claude plugin session-start note "${relativeFile}" must point at the server's "${serverSectionLabel}" section.`
+    );
+  }
+}
 
 export async function validateOtherClientManifests(validation, pluginDir) {
   const claudeManifest = await readJsonFile(
@@ -37,6 +118,9 @@ export async function validateOtherClientManifests(validation, pluginDir) {
           "Claude plugin"
         );
       }
+    }
+    if (claudeManifest.hooks !== undefined) {
+      await validateClaudeHooks(validation, pluginDir, claudeManifest.hooks);
     }
   }
 

@@ -1,0 +1,16 @@
+{
+  "description": "Points Claude at the Atlassian MCP server's Confluence creation guidance. The server sends that guidance only to sessions that can create Confluence content, so this note does nothing for anyone else.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/claude-hooks/session-start-context.md\""
+          }
+        ]
+      }
+    ]
+  }
+}
