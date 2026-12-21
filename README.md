@@ -447,6 +447,7 @@ To reduce risk, only use trusted MCP clients and servers, carefully review which
 We use your feedback to improve the Atlassian MCP Server. If you hit a bug or limitation, or have a suggestion:
 
 * Visit the [Atlassian Support Portal](https://support.atlassian.com/) to report issues and feature requests.
+* Ask your AI assistant to share feedback about your experience using `submitMcpFeedback`, if available in your MCP client. Review the draft and select **Submit** to send it. This does not create a support ticket.
 * Share your experiences and questions on the [Atlassian Community](https://community.atlassian.com/), and developer-related asks on the [Atlassian Developer Community](https://community.developer.atlassian.com/).
 * Go to our [Ecosystem Developer Portal](https://ecosystem.atlassian.net/servicedesk/customer/portal/14/user/login?destination=portal%2F14) if you are building an app and found a bug or issue, or have suggestions.
 
