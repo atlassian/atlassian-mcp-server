@@ -99,3 +99,16 @@ test("the CLI enforces Gemini body word limits without counting frontmatter", as
   assert.equal(failing.exitCode, 1);
   assert.match(failing.stderr, /skill body must be under 3000 words/);
 });
+
+test("the CLI rejects a Claude plugin MCP config whose endpoint drifts from .mcp.json", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  const configPath = path.join(fixtureRoot, ".claude-plugin", "mcp-servers.json");
+  const config = JSON.parse(await fs.readFile(configPath, "utf8"));
+  config.mcpServers.atlassian.url = "https://mcp.atlassian.com/v1/mcp";
+  await fs.writeFile(configPath, JSON.stringify(config), "utf8");
+
+  const result = await runValidator(fixtureRoot);
+
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /server "atlassian" url must match \.mcp\.json/);
+});
