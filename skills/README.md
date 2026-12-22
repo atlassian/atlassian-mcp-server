@@ -4,6 +4,8 @@ The skills in this directory target the **Atlassian Rovo MCP v2** endpoint,
 `https://mcp.atlassian.com/v2/mcp`. They are what every packaged plugin installs, and each one
 lives at `skills/<name>/SKILL.md` per the [Agent Skills](https://agent-plugins.org/) convention.
 
+[Insights](insights/SKILL.md) covers catalog lookup, dataset lineage, and read-only SQL.
+
 ## Additional MCP skills
 
 These workflows answer in the conversation first. They offer an HTML report when requested,
