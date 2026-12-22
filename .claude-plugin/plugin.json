@@ -6,5 +6,6 @@
     "name": "Atlassian"
   },
   "mcpServers": "./.mcp.json",
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "hooks": "./claude-hooks/hooks.json"
 }

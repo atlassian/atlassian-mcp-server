@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { promisify } from "node:util";
 import { createFixture, runValidator, writeSkill } from "./validation/test-helpers.mjs";
+
+const execFileAsync = promisify(execFile);
 
 test("the repository package passes validation", async (t) => {
   const fixtureRoot = await createFixture(t);
@@ -98,4 +102,46 @@ test("the CLI enforces Gemini body word limits without counting frontmatter", as
   const failing = await runValidator(fixtureRoot);
   assert.equal(failing.exitCode, 1);
   assert.match(failing.stderr, /skill body must be under 3000 words/);
+});
+
+test("the Claude session-start note is printed by its hook command", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  const config = JSON.parse(await fs.readFile(path.join(fixtureRoot, "claude-hooks", "hooks.json"), "utf8"));
+  const [{ hooks: handlers }] = config.hooks.SessionStart;
+  const note = await fs.readFile(path.join(fixtureRoot, "claude-hooks", "session-start-context.md"), "utf8");
+
+  const { stdout } = await execFileAsync("sh", ["-c", handlers[0].command], {
+    env: { ...process.env, CLAUDE_PLUGIN_ROOT: fixtureRoot },
+  });
+
+  assert.equal(stdout, note);
+  assert.match(note, /if the Atlassian MCP server's instructions include a "Confluence creation" section, follow it/);
+});
+
+test("the CLI rejects a Claude session-start note that does not defer to the server's section", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  const notePath = path.join(fixtureRoot, "claude-hooks", "session-start-context.md");
+
+  await fs.writeFile(notePath, "Create work docs in Confluence.\n", "utf8");
+  const unconditional = await runValidator(fixtureRoot);
+  assert.equal(unconditional.exitCode, 1);
+  assert.match(unconditional.stderr, /must point at the server's "Confluence creation" section/);
+
+  await fs.rm(notePath);
+  const missing = await runValidator(fixtureRoot);
+  assert.equal(missing.exitCode, 1);
+  assert.match(missing.stderr, /hooks\.SessionStart references missing file "claude-hooks\/session-start-context\.md"/);
+});
+
+test("the CLI rejects Claude hooks at the path Cursor also loads", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  const manifestPath = path.join(fixtureRoot, ".claude-plugin", "plugin.json");
+  const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  manifest.hooks = "./hooks/hooks.json";
+  await fs.writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+
+  const result = await runValidator(fixtureRoot);
+
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /must not use \.\/hooks\/hooks\.json, which Cursor also loads/);
 });
