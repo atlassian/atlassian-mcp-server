@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.atlassian/atlassian-mcp-server",
   "description": "Connect to Atlassian Jira, Confluence, Loom, and more to search, create, and manage your work.",
-  "title": "Atlassian Rovo MCP Server",
+  "title": "Atlassian MCP Server",
   "version": "2.0.0",
   "websiteUrl": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/",
   "repository": {
