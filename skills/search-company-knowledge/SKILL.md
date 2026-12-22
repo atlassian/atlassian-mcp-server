@@ -148,6 +148,8 @@ getConfluenceContent(
 )
 ```
 
+**Live docs:** a live doc rejects `content_format="markdown"` with a 400 (`Markdown reads are not supported for Live Docs`). If you get that error, repeat the call with `content_format="html"`.
+
 **Returns:** Full page content in Markdown format
 
 **When to fetch:**
