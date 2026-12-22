@@ -7,6 +7,10 @@ description: "Search across company knowledge bases (Confluence, Jira, internal 
 
 ## Tool access
 
+Use the current Atlassian v2 connection for every operation in this workflow. When multiple Atlassian integrations are available, keep search and follow-up reads on the same v2 connection.
+
+In ChatGPT and Codex, select tools from the Atlassian plugin. For semantic search, select the plugin's `mcp__codex_apps__atlassian_search` tool when that qualified name is shown. Rovo Search is the feature name. If the current Atlassian connection is unavailable, report the access issue and skip the legacy Rovo connector.
+
 Call an operation directly when its exact name is in the current tool list. Otherwise, if discovery and execution tools are available, discover the operation when needed and use the returned read/write/destructive runner and schema. With a flat connector, an operation absent from the tool list is unavailable; report that gap instead of inventing a call. Examples below name operations directly; translate them to the available runner only when necessary. Use current input schemas and never change a parameter to a v1 spelling.
 
 
