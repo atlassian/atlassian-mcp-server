@@ -5,12 +5,17 @@ description: "Generate project status reports from Jira issues and publish to Co
 
 # Generate Status Report
 
+## Tool access
+
+Call an operation directly when its exact name is in the current tool list. Otherwise, if discovery and execution tools are available, discover the operation when needed and use the returned read/write/destructive runner and schema. With a flat connector, an operation absent from the tool list is unavailable; report that gap instead of inventing a call. Examples below name operations directly; translate them to the available runner only when necessary. Use current input schemas and never change a parameter to a v1 spelling.
+
+
 ## Keywords
 status report, project status, weekly update, daily standup, Jira report, project summary, blockers, progress update, Confluence report, sprint report, project update, publish to Confluence, write to Confluence, post report
 
 Automatically query Jira for project status, analyze issues, and generate formatted status reports published to Confluence.
 
-**CRITICAL**: This skill should be **interactive**. Always clarify scope (time period, audience, Confluence destination) with the user before or after generating the report. Do not silently skip Confluence publishing—always offer it.
+**CRITICAL**: This skill should be **interactive**. Always clarify scope (time period, audience, Confluence destination) with the user before or after generating the report. Do not silently skip Confluence publishing, always offer it.
 
 ## Workflow
 
@@ -39,7 +44,7 @@ Clarify these details:
 **Target audience:**
 - If not specified, ask: "Who is this report for? (Executives/Delivery Managers, Team-level, or Daily standup)"
 - **Executives/Delivery Managers**: High-level summary with key metrics and blockers
-- **Team-level**: Detailed breakdown with issue-by-issue status  
+- **Team-level**: Detailed breakdown with issue-by-issue status
 - **Daily standup**: Brief update on yesterday/today/blockers
 
 **Report destination:**
@@ -159,25 +164,62 @@ Use **Daily Standup Format**:
 
 ## Step 5: Publish to Confluence
 
-**After generating the report, ALWAYS offer to publish to Confluence** (unless user explicitly said not to).
+**After generating the report, ALWAYS offer to publish to Confluence** (unless user explicitly said not to), and wait for authorization before publishing.
 
 If user hasn't specified Confluence details yet, ask:
 - "Would you like me to publish this report to Confluence?"
 - "Which Confluence space should I use?"
 - "Should this be nested under a specific parent page?"
 
-Use the `createConfluencePage` tool to publish the report.
+Use the `createConfluenceContent` tool to publish the report.
+
+**Before authoring the body**, load the authoring guidance. Call `getContentFormatGuide` using the tool-access rules above.
+Note that `toolName` takes the
+content key `createConfluencePage`, **not** the name of the tool you are about to call:
+
+```
+getContentFormatGuide(
+    toolName="createConfluencePage"
+)
+```
+
+Never skip the body because the guidance failed to load. load it first, then build a real body.
+
+**Then load the space instructions.** Spaces can carry durable authoring guidance that is
+authoritative and overrides authoring defaults on conflict. Apply this decision rule:
+
+1. Skip this step only if a `getConfluenceContent` call for content in the target space returned
+   `metadata.hasSpaceInstructions=false`.
+2. Otherwise. true or unknown. call `getConfluenceSpace` once before authoring:
+
+```
+getConfluenceSpace(
+    cloudId="...",
+    spaceIdOrKey="[space ID or key]"
+)
+```
+
+3. Apply any returned `spaceInstructions`. If a successful response omits them, no instructions
+   are configured. author with defaults and do not block.
+
+Reuse the result for the rest of the task: do not call `getConfluenceSpace` again for the same
+space, and do not follow it with a separate `getConfluenceSpaceInstructions` call.
 
 **Page creation:**
 ```
-createConfluencePage(
-    cloudId="[obtained from getConfluenceSpaces or URL]",
-    spaceId="[numerical space ID]",
+createConfluenceContent(
+    cloudId="[obtained from listConfluenceSpaces or URL]",
+    parent={"spaceId": "[numerical space ID]"},
+    contentType="page",
     title="[Project Name] - Status Report - [Date]",
-    body="[formatted report in Markdown]",
-    contentFormat="markdown",
-    parentId="[optional - parent page ID if nesting under another page]"
+    body={"format": "markdown", "value": "[formatted report]"}
 )
+```
+
+To nest the report under an existing page, add `parentContentId` to `parent`:
+
+```
+    parent={"spaceId": "[numerical space ID]", "parentContentId": "[parent page ID]"},
 ```
 
 **Title format examples:**
@@ -186,7 +228,8 @@ createConfluencePage(
 - "Q4 Initiatives - Status Update - Week 49"
 
 **Body formatting:**
-Write the report content in Markdown. The tool will convert it to Confluence format. Use:
+Write the report content in Markdown and pass it as `body={"format": "markdown", "value": ...}`,
+following the spec returned by `getContentFormatGuide`. Use:
 - Headers (`#`, `##`, `###`) for structure
 - Bullet points for lists
 - Bold (`**text**`) for emphasis
@@ -203,7 +246,7 @@ Write the report content in Markdown. The tool will convert it to Confluence for
 
 If the user doesn't specify a Confluence space:
 
-1. Use `getConfluenceSpaces` to list available spaces
+1. Use `listConfluenceSpaces` to list available spaces. Call it directly when exposed; otherwise discover it and use the matching runner: `listConfluenceSpaces(cloudId="...")`
 2. Look for spaces related to the project (matching project name or key)
 3. If unsure, ask the user which space to use
 4. Default to creating in the most relevant team or project space
@@ -212,25 +255,48 @@ If the user doesn't specify a Confluence space:
 
 If updating an existing page instead of creating new:
 
-1. Get the current page content:
+1. Get the current page content. `detail="full"` returns the body (the default `summary` returns
+   only a title, excerpt, and counts), and the doc-type response carries the `snapshotToken` you
+   must pass back on the update, plus `metadata.hasSpaceInstructions` for step 3:
 ```
-getConfluencePage(
+getConfluenceContent(
     cloudId="...",
-    pageId="123456",
-    contentFormat="markdown"
+    content_id="123456",
+    content_format="markdown",
+    detail="full"
 )
 ```
 
-2. Update the page with new content:
+2. Load the authoring guidance for the edit (`toolName` is the content key, not the tool you call):
 ```
-updateConfluencePage(
+getContentFormatGuide(
+    toolName="updateConfluencePage"
+)
+```
+
+3. Load the space instructions unless step 1 returned `metadata.hasSpaceInstructions=false`. Reuse
+   the result if you already loaded it for this space during this task:
+```
+getConfluenceSpace(
     cloudId="...",
-    pageId="123456",
-    body="[updated report content]",
-    contentFormat="markdown",
+    spaceIdOrKey="[space ID or key]"
+)
+```
+
+4. Update the page with new content. **`snapshotToken` is required for document edits**. pass the
+   value from the step 1 response. Omitting it will fail the update:
+```
+updateConfluenceContent(
+    cloudId="...",
+    contentId="123456",
+    snapshotToken="[snapshotToken from the step 1 response]",
+    body={"format": "markdown", "value": "[updated report content]"},
     versionMessage="Updated with latest status - Dec 8, 2025"
 )
 ```
+
+> Concurrency note: the `snapshotToken` ties your edit to the version you read. Do not reuse a
+> stale token across edits. re-read the content with `getConfluenceContent` before each update.
 
 ## Complete Example Workflow
 
@@ -283,16 +349,22 @@ Use Executive Summary Format from templates. Create concise report with metrics,
 
 **Step 5 - Publish:**
 ```python
-# Find appropriate space
-getConfluenceSpaces(cloudId="...")
+# Find the space directly when exposed; otherwise use its discovered runner
+listConfluenceSpaces(cloudId="...")
+
+# Load authoring guidance before composing the body
+getContentFormatGuide(toolName="createConfluencePage")
+
+# Load space instructions (skip only if hasSpaceInstructions was false for this space)
+getConfluenceSpace(cloudId="...", spaceIdOrKey="PHX")
 
 # Create page
-createConfluencePage(
+createConfluenceContent(
     cloudId="...",
-    spaceId="12345",
+    parent={"spaceId": "12345"},
+    contentType="page",
     title="Project Phoenix - Weekly Status - Dec 3, 2025",
-    body="[formatted markdown report]",
-    contentFormat="markdown"
+    body={"format": "markdown", "value": "[formatted markdown report]"}
 )
 ```
 
@@ -333,3 +405,5 @@ Quick reference of common JQL query patterns for status reports. Use this for st
 
 ### references/report-templates.md
 Detailed templates for different report types and audiences. Reference this to select the appropriate format and structure for your report.
+
+---
