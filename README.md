@@ -175,13 +175,20 @@ This repository publishes the same MCP server and skills in several package form
 | [Agent Plugins v1](https://agent-plugins.org/) | [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json) | [`skills/`](skills/) |
 | Claude Code plugin | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
 | Cursor plugin | [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
-| Gemini extension | [`gemini-extension.json`](gemini-extension.json) | MCP server configuration embedded in the manifest |
+| Gemini Agent plugin | [`.gemini-plugin/plugin.json`](.gemini-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and the listed [`skills/`](skills/) |
+| Gemini CLI extension | [`gemini-extension.json`](gemini-extension.json) | MCP server configuration embedded in the manifest |
 | MCP Registry | [`server.json`](server.json) | Remote server metadata |
 
 The skills in [`skills/`](skills/) target the `/v2/mcp` endpoint and are what every packaged plugin
 installs. The previous generation is archived in [`skills/v1/`](skills/v1/) for anyone still on a v1
 endpoint; it is not installed by any plugin and is set up manually. See
 [`skills/README.md`](skills/README.md) for the differences.
+
+The Gemini Agent manifest selects 13 shared skills. It omits `how-it-works` and
+`atlassian-mcp-code-search` while the Gemini onboarding connector lacks code access;
+those skills remain available to other clients. The same skill sources support
+direct tools and discovery/execution clients, with longer guidance in each skill's
+`references/` directory. No client-specific skill build is required.
 
 Both `mcp.json` and `.mcp.json` are intentional. Agent Plugins requires the root `mcp.json` filename and its portable transport vocabulary; existing clients continue to use `.mcp.json` and their native configuration vocabulary. Keep their endpoint settings aligned when changing either file.
 
@@ -440,6 +447,7 @@ To reduce risk, only use trusted MCP clients and servers, carefully review which
 We use your feedback to improve the Atlassian MCP Server. If you hit a bug or limitation, or have a suggestion:
 
 * Visit the [Atlassian Support Portal](https://support.atlassian.com/) to report issues and feature requests.
+* Ask your AI assistant to share feedback about your experience using `submitMcpFeedback`, if available in your MCP client. Review the draft and select **Submit** to send it. This does not create a support ticket.
 * Share your experiences and questions on the [Atlassian Community](https://community.atlassian.com/), and developer-related asks on the [Atlassian Developer Community](https://community.developer.atlassian.com/).
 * Go to our [Ecosystem Developer Portal](https://ecosystem.atlassian.net/servicedesk/customer/portal/14/user/login?destination=portal%2F14) if you are building an app and found a bug or issue, or have suggestions.
 

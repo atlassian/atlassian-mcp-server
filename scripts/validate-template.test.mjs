@@ -43,3 +43,59 @@ test("the CLI rejects falsy primitive Agent Plugin root documents", async (t) =>
   assert.match(result.stderr, /Agent Plugins manifest must contain a JSON object\./);
   assert.match(result.stderr, /Agent Plugins mcp\.json must contain a JSON object\./);
 });
+
+test("the CLI rejects Gemini Agent configuration drift and invalid skill paths", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  const manifestPath = path.join(fixtureRoot, ".gemini-plugin", "plugin.json");
+  const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  manifest.name = "different-plugin";
+  manifest.mcpServers = { atlassian: { url: "https://example.com/mcp" } };
+  manifest.skills = ["../outside/SKILL.md", "./skills/not-present/SKILL.md"];
+  await fs.writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+
+  const result = await runValidator(fixtureRoot);
+
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /Gemini Agent and Claude plugin names must match/);
+  assert.match(result.stderr, /mcpServers must reference/);
+  assert.match(result.stderr, /Gemini Agent skills must reference root-level/);
+  assert.match(result.stderr, /references missing path/);
+});
+
+test("the CLI rejects a non-object Gemini Agent manifest", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  await fs.writeFile(path.join(fixtureRoot, ".gemini-plugin", "plugin.json"), "null\n", "utf8");
+
+  const result = await runValidator(fixtureRoot);
+
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /Gemini Agent plugin manifest must contain a JSON object/);
+});
+
+test("the CLI rejects Gemini-selected skills over 500 lines", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  const skillPath = path.join(fixtureRoot, "skills", "assess-release", "SKILL.md");
+  await fs.writeFile(skillPath, [
+    "---", "name: assess-release", "description: Test description", "---",
+    ...Array.from({ length: 497 }, () => "Text"),
+  ].join("\n"), "utf8");
+
+  const result = await runValidator(fixtureRoot);
+
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /skill must be at most 500 lines/);
+});
+
+test("the CLI enforces Gemini body word limits without counting frontmatter", async (t) => {
+  const fixtureRoot = await createFixture(t);
+  const skillPath = path.join(fixtureRoot, "skills", "assess-release", "SKILL.md");
+  const frontmatter = "---\nname: assess-release\ndescription: Test description\n---\n";
+  await fs.writeFile(skillPath, frontmatter + Array(2999).fill("word").join(" "), "utf8");
+  const passing = await runValidator(fixtureRoot);
+  assert.equal(passing.exitCode, 0, passing.stderr);
+
+  await fs.appendFile(skillPath, " word", "utf8");
+  const failing = await runValidator(fixtureRoot);
+  assert.equal(failing.exitCode, 1);
+  assert.match(failing.stderr, /skill body must be under 3000 words/);
+});
