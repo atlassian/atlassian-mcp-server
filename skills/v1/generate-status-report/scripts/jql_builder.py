@@ -36,6 +36,51 @@ def sanitize_jql_value(value: str) -> str:
     return value.replace('"', '""')
 
 
+def sanitize_order_by_clause(order_by: str) -> str:
+    """
+    Sanitize a JQL ORDER BY clause.
+
+    ORDER BY clauses may contain multiple comma-separated sort fields, each
+    optionally followed by a direction keyword (ASC or DESC).  Using the
+    generic ``sanitize_jql_value`` for this purpose raises a ``ValueError``
+    because that function rejects the commas that are required between fields.
+
+    Args:
+        order_by: The ORDER BY clause to sanitize,
+            e.g. ``"priority DESC, updated DESC"``.
+
+    Returns:
+        The sanitized ORDER BY clause with each field validated and
+        normalised (stripped of leading/trailing whitespace).
+
+    Raises:
+        ValueError: If any part of the clause contains characters that are
+            not safe for a JQL ORDER BY expression.
+    """
+    if not order_by:
+        return order_by
+
+    # Each comma-separated segment must be: <field> [ASC|DESC]
+    # Field names follow the same rules as JQL identifiers.
+    part_pattern = re.compile(
+        r'^[a-zA-Z0-9\-_.]+(\s+(ASC|DESC))?$',
+        re.IGNORECASE,
+    )
+
+    sanitized_parts: List[str] = []
+    for raw_part in order_by.split(","):
+        part = raw_part.strip()
+        if not part_pattern.match(part):
+            raise ValueError(
+                f"Invalid ORDER BY segment: '{part}'. "
+                f"Each segment must be a JQL field name optionally followed "
+                f"by ASC or DESC (e.g. 'priority DESC')."
+            )
+        sanitized_parts.append(part)
+
+    return ", ".join(sanitized_parts)
+
+
 def sanitize_jql_list(values: List[str]) -> List[str]:
     """
     Sanitize a list of values for use in JQL.
@@ -104,8 +149,10 @@ def build_project_query(
     query = " AND ".join(conditions)
     
     if order_by:
-        # Validate order_by contains only safe keywords
-        order_by = sanitize_jql_value(order_by)
+        # ORDER BY clauses contain commas between sort fields, so they require
+        # their own sanitizer rather than the generic sanitize_jql_value which
+        # rejects commas.
+        order_by = sanitize_order_by_clause(order_by)
         query += f' ORDER BY {order_by}'
     
     return query
