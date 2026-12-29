@@ -61,7 +61,7 @@ search(
 - When you don't know which system has the information
 - Fastest way to get results from multiple sources
 
-> **`search` is semantic search. pass natural language, never query syntax.** CQL or JQL in
+> **`search` is semantic search: pass natural language, never query syntax.** CQL or JQL in
 > `query` will silently return poor results instead of erroring. Use `searchConfluence` (CQL) or
 > `searchJiraIssuesUsingJql` (JQL) when you need a structured filter such as a title or type match.
 
@@ -175,7 +175,8 @@ the comments you need:
 ```
 listJiraIssueComments(
   cloudId="...",
-  "issueIdOrKey": "PROJ-123", "maxResults": 50
+  issueIdOrKey="PROJ-123",
+  maxResults=50
 )
 ```
 
