@@ -32,7 +32,7 @@ These rules add to "Sensitive content" in `teamwork-graph-context`, and apply to
 
 ## Connectors
 
-- **Needed:** code search with at least one connected Bitbucket or GitHub source. Check that `code-search` is in the site's `products` list (see "Atlassian apps on the site" in `teamwork-graph-context`). If it isn't, say so before building: this skill can't answer without code. Offer `/whos-the-expert` to find who to ask instead.
+- **Needed:** code search with at least one connected Bitbucket or GitHub source. Check that code-search operations are exposed or discoverable, and check `products` when returned. Omitted `products` metadata means unknown availability, not no access. If code search is confirmed unavailable, say so before building: this skill can't answer without code. Suggest finding who to ask instead in ordinary language (see `teamwork-graph-context`).
 - **Helpful, from Atlassian:** Confluence, for docs, runbooks and support articles to check against the code. Jira, for the ticket that raised the question and the work that changed the behaviour. Compass, for the component that owns the repository. Teams, to resolve the owning team. Bitbucket, for merged pull requests that changed the behaviour.
 - **Helpful, from other tools:** Slack or Teams, where the question has been asked and answered before. GitHub, for pull requests and issues. Google Drive or SharePoint, for design docs. A public docs connector, for what customers are told.
 - **Vendor connectors,** as `teamwork-graph-context` describes: GitHub, to read a pull request's body when the graph returns it empty (`raw: {}`). Slack, to read an answer in a thread when only the question shows in the snippet.
@@ -51,11 +51,11 @@ Unless the user asks for a deeper pass, stay within these, and say in the footer
 | `getGraphContext` | 1 | Step 6, the Compass component |
 | `getTeam` or `searchTeams` | 1 | Step 6 |
 
-`searchCode`, `getCodeFile` and `scanCodeRepo` are reached through `discover` and run with `executeRead`. `search`, `getGraphContext` and `searchTeams` can use Rovo credits. A typical run makes 20 to 30 calls. Send calls that don't depend on each other together, as "Fetch in parallel" in `teamwork-graph-context` describes: the code searches in Step 2, the file reads in Step 3, and the sweep in Step 5 alongside Step 3.
+Call `searchCode`, `getCodeFile` and `scanCodeRepo` directly when exposed, or reach them through `discover` and run them with `executeRead` when discovery is enabled. `search`, `getGraphContext` and `searchTeams` can use Rovo credits. A typical run makes 20 to 30 calls. Send calls that don't depend on each other together, as "Fetch in parallel" in `teamwork-graph-context/references/tool-reference.md` describes: the code searches in Step 2, the file reads in Step 3, and the sweep in Step 5 alongside Step 3.
 
 ## Step 1: Pin down the question
 
-1. Call `getAccessibleAtlassianResources` once for the `cloudId` and the site's `products` list, and check for `code-search`.
+1. Call `getAccessibleAtlassianResources` once for the `cloudId` and `products` (when returned). Omitted `products` metadata means unknown availability; confirm code-search operations are exposed or discoverable.
 2. **If the user gave a ticket** (a Jira or Jira Service Management key or URL), read it with `getJiraIssue` (default view), and take the question from its summary and description. **If they gave a Slack or Teams thread,** take the question from what they pasted or from the search snippet. Keep the exact text of any error message or label the customer saw. Drop customer names, IDs and links as "Sensitive content in code" says.
 3. Restate the question as **one behaviour**: a trigger and the outcome asked about ("When someone types a name in the user picker, which people are suggested, and in what order?"). Write down:
    - the product and feature, in the user's words, also as "[feature] in [product]" in sentence case for the header in Step 8 ("Invoice search in Ledger")
@@ -142,7 +142,7 @@ If none applies, show "Not checked: no change history for this code" in the foot
 
 ## Step 5: What the docs, tickets and chat say
 
-Run these together with Step 3, each `search` with `mode: STANDARD` and `limit: 20`:
+Run these together with Step 3, each `search` with `cloudId`, `query`, `targetApp`, and `limit: 20` (no `mode` parameter):
 
 - `targetApp: CONFLUENCE`, with the behaviour in the user's words
 - `targetApp: THIRD_PARTY`, with the same, for Slack, GitHub, Google Drive and public docs
