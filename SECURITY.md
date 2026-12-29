@@ -17,7 +17,7 @@ A good report usually includes:
 
 ## What this repository covers
 
-This repo holds the public pieces of the Atlassian Rovo MCP Server: the documentation, the client manifests (`.mcp.json` and the Claude, Cursor, and Gemini plugin manifests), the MCP registry entry (`server.json`), and the [skills](skills/).
+This repo holds the public pieces of the Atlassian Rovo MCP Server: the documentation, the portable Agent Plugins files (`plugin.json`, `mcp.json`), the client manifests (`.mcp.json` and the Claude, Cursor, and Gemini plugin manifests), the MCP registry entry (`server.json`), and the [skills](skills/).
 
 The server itself is a hosted service at `mcp.atlassian.com`. Issues in the hosted service, in authentication, or in any Atlassian product go through the same [Report a vulnerability](https://www.atlassian.com/trust/security/report-a-vulnerability) process above. Atlassian maintains and updates the hosted server, so there's nothing for you to patch on your end. Just connect to the current endpoint documented in the [README](README.md).
 
