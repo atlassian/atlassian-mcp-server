@@ -1,6 +1,6 @@
 ---
 name: "assess-release"
-description: "Assess whether a release, fix version or milestone is ready to ship using Teamwork Graph across Jira, Projects, Confluence, connected code, deployments and chat. Answers in the conversation first with a rule-based verdict (Ready, Ready with conditions or Not ready), linked blockers, readiness by area, open work, decisions and recorded owners, and evidence gaps. Offers the existing HTML report on request and publication only when Atlassian Artifacts is available and requested. Use for release readiness, a go or no-go view, or /assess-release. For dependencies alone, use dependency-map. For goal health, use status-check. For shipped changes, use release-notes."
+description: "Assess whether a release, fix version or milestone is ready to ship using Teamwork Graph across Jira, Projects, Confluence, connected code, deployments and chat. Answers in the conversation first with a rule-based verdict (Ready, Ready with conditions or Not ready), linked blockers, readiness by area, open work, decisions and recorded owners, and evidence gaps. Offers the existing HTML report on request and publication only when Atlassian Artifacts is available and requested. Use for release readiness, a go or no-go view, or /assess-release. For dependencies alone, use dependency-map."
 ---
 
 # Assess release
@@ -61,12 +61,12 @@ Suggest up to four decisions, with recorded holders only: version approver, driv
 - Lead with the verdict, the readiness rule that decided it, the top blocker and who or what it waits on. Include the recorded release date and scope without forecasting a new date.
 - Present readiness by area, named blockers with source links, the explicit outstanding-condition list and its count, open work and decisions needed with the people the records name. Retain the assessment's rules, rankings, caps and uncertainty, and distinguish missing evidence from a failed check. Explain every Not used area with the record or explicit user confirmation that establishes it.
 - Before answering, check that every area has a state and the third-party pass ran. In Sources and limitations, name any that did not run and why, and retain the sampled work, deployment coverage, graph gaps and caps required by the report's sources footer.
-- After the answer, offer the related-work link write if Step 5 found eligible docs, following Writes, and `/dependency-map` when the full dependency picture would help. Neither action requires an HTML export.
+- After the answer, offer the related-work link write if item 7 found eligible docs, following Writes, and `/dependency-map` when the full dependency picture would help. Neither action requires an HTML export.
 
 
 ## Writes
 
-One offer, after the conversational result, never without a yes: link docs found in Step 5 (a rollout plan, a test plan) to the version's related work with `manageJiraProjectVersionRelatedWork` (`action: create`, `versionId`, `url`, `title`, `category`). Show each link first as a numbered list with its category and a total ("2 related work links on Ledger 2.4"), mark the category as "Proposed", wait for a yes, create them one call each, and read the related work back to check the count. Everything else (moving items, changing the date, releasing) is the team's call: point to it, don't do it.
+One offer, after the conversational result, never without a yes: link docs found in item 7 (a rollout plan, a test plan) to the version's related work with `manageJiraProjectVersionRelatedWork` (`action: create`, `versionId`, `url`, `title`, `category`). Show each link first as a numbered list with its category and a total ("2 related work links on Ledger 2.4"), mark the category as "Proposed", wait for a yes, create them one call each, and read the related work back to check the count. Everything else (moving items, changing the date, releasing) is the team's call: point to it, don't do it.
 
 ## Optional report
 

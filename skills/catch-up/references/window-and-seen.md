@@ -26,7 +26,7 @@ History reads (`listJiraIssueChangelogs`, `listConfluenceContentVersions`, `diff
 - **Out-of-office events.** With the calendar connector, always make one `list_events` call for the user's own out-of-office events (`eventType: ["OUT_OF_OFFICE"]`), from 6 weeks back to now. It sets the window when the user gives no dates, and "What the user already saw" needs it either way. It's one of the 3 calendar calls.
 - **"Since I've been away", with no dates.** From that call with `eventType: ["OUT_OF_OFFICE"]` on the user's own calendar, and use the most recent block that ended in the last 7 days. Say which dates you used ("Oct 6 to Oct 17, from your calendar"), never the event's title or reason. Without the connector, or with no such event, ask the user for the dates. Don't guess.
 - **Timezone.** Use `zoneinfo` from the user's `getPeopleInfo` profile. Pass bounds as ISO datetimes with the offset (`2026-10-06T00:00:00+11:00`), because `getWorkActivity` reads a bare date as UTC. JQL and CQL take dates as `"2026-10-06"`.
-- **Bounds.** Under 2 days, cover it as asked. Over 6 weeks, cover the last 6 weeks and say so at the top. For an area that's new to the user rather than one they're returning to, suggest `/ramp-up`.
+- **Bounds.** Under 2 days, cover it as asked. Over 6 weeks, cover the last 6 weeks and say so at the top. For an area that's new to the user rather than one they're returning to, note that this skill covers recent changes rather than a full onboarding overview.
 - **Working days.** Count the working days in the window (Monday to Friday) for the header, including the first and last day. A window that runs to now includes today.
 
 ### What the user already saw

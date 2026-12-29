@@ -1,6 +1,6 @@
 ---
 name: "catch-up"
-description: "Catch the current user up on a period they were away, across their own work or a project, goal, space, epic or topic, using Teamwork Graph across Jira, Confluence, Projects, Goals, Loom, the calendar and connected tools. Answers in the conversation first: what needs the user, decisions made, changes, missed meetings and what is coming up. Every item is dated inside the window and linked to its source. Offers an HTML report on request, styled with the Atlassian Design System, and publication only when Atlassian Artifacts is available and requested. Use for catch me up, what did I miss, returning from leave or holiday, getting back to a project, or /catch-up. To write a project's weekly status update, use status-check."
+description: "Catch the current user up on a period they were away, across their own work or a project, goal, space, epic or topic, using Teamwork Graph across Jira, Confluence, Projects, Goals, Loom, the calendar and connected tools. Answers in the conversation first: what needs the user, decisions made, changes, missed meetings and what is coming up. Every item is dated inside the window and linked to its source. Offers an HTML report on request, styled with the Atlassian Design System, and publication only when Atlassian Artifacts is available and requested. Use for catch me up, what did I miss, returning from leave or holiday, getting back to a project, or /catch-up."
 ---
 
 # Catch-up
@@ -49,10 +49,10 @@ None. This skill is read-only. It doesn't reply, transition work, complete tasks
 
 ## Answer
 
-- Lead with the window, scope and summary from Step 7, including the top Needs you item and the most important decision or change.
-- Present Needs you, Decided, What changed, Meetings you missed and Coming up as applicable. Keep Step 7's ranking, grouping and row limits, source links and event dates, seen-item exclusions and required empty-state caveats. The report export reference also specifies the content each section retains; use Markdown in the conversation rather than its visual layout.
+- Lead with the window, scope and summary (see `references/assessment.md`), including the top Needs you item and the most important decision or change.
+- Present Needs you, Decided, What changed, Meetings you missed and Coming up as applicable. Keep the ranking, grouping and row limits from `references/assessment.md`, source links and event dates, seen-item exclusions and required empty-state caveats. The report export reference also specifies the content each section retains; use Markdown in the conversation rather than its visual layout.
 - Before answering, check that each pass ran: assigned work, Atlassian asks, review requests, Confluence tasks, meeting actions, decisions, Jira, projects and goals, Confluence, code, the third-party search, and meetings. In Sources and limitations, name any that did not run and why, plus the window, timezone, counts left out, caps and coverage gaps required by the report's sources footer.
-- After the answer, offer one next step that fits: `/meeting-prep` for the next topic meeting, or `/status-check` or `/dependency-map` when a project or goal changed status.
+- After the answer, offer one next step that fits: preparing for the next topic meeting, checking the project or goal status, or running `/dependency-map` when a project or goal changed status.
 
 
 ## Optional report

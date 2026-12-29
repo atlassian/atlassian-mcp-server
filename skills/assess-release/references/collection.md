@@ -44,10 +44,10 @@ Then assess (Step 8) and answer in the conversation. Write the report data and r
 | A version name only ("Ledger 2.4") | `JiraVersion` | JQL `fixVersion = "<name>"`, `fields: ["project", "fixVersions"]`, `maxResults: 5`, then the version read in that project. If the name matches versions in two projects, ask which one |
 | A release epic | `JiraWorkItem` | `getJiraIssue` with `fields: ["summary", "status", "fixVersions", "duedate", "assignee", "parent"]`. If it carries one unreleased fix version, offer to assess that version instead |
 | An Atlassian project | `AtlassianProject` | `getProject` (Step 2). If most of its tracked work shares one unreleased fix version, offer to assess that version |
-| A goal or "milestone" with no Jira record | | Say that this skill assesses a release, and offer `/status-check` for a goal |
+| A goal or "milestone" with no Jira record | | Say that this skill assesses a release, and offer a goal-health review in ordinary language |
 
 - Read the version with `include: ["driver", "approvers"]`. The skill's job is the go or no-go call, so the driver and approvers are what it's for: this overrides the tool's hint to leave `include` unset unless asked. Capture the name, project, description, start and release dates, `released`, `overdue`, the driver and each approver with their status.
-- **Already released:** say "Released on [date]" and stop. Offer `/release-notes` for what shipped.
+- **Already released:** say "Released on [date]" and stop. Offer to summarize what shipped in ordinary language.
 - **The release date:** show it as recorded. If it has passed and the version isn't released, that's a Date passed finding. With no release date, say "No release date set".
 - Read the version's related work with `getJiraProjectVersionRelatedWork` (`versionId`). Each item has a category (such as "Designs", "Testing", "Documentation" or a team's own) and a URL. These are the release's own docs and checks: keep them for Step 5.
 - If the read returns a description, URLs in it (a project, a spec, a rollout plan) join the scope too. Single-version reads often return no description field: then say nothing about one.

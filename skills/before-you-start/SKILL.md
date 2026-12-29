@@ -1,6 +1,6 @@
 ---
 name: "before-you-start"
-description: "Before starting an idea, plan or project, find who in the organisation is already doing, or has done, something similar, using Teamwork Graph across Projects, Jira, Confluence and connected tools. Answers in the conversation first with up to 4 efforts: each one's recorded owner, linked evidence kept apart from search findings, overlap class and recommended move (Talk, Join, Differentiate or Reuse) with its reason. Offers the existing HTML report on request and publication only when Atlassian Artifacts is available and requested. Use for whether anyone is already working on something, whether it has been tried, who else is building it, duplication checks, or /before-you-start. For who to ask, use whos-the-expert. For dependencies, use dependency-map."
+description: "Before starting an idea, plan or project, find who in the organisation is already doing, or has done, something similar, using Teamwork Graph across Projects, Jira, Confluence and connected tools. Answers in the conversation first with up to 4 efforts: each one's recorded owner, linked evidence kept apart from search findings, overlap class and recommended move (Talk, Join, Differentiate or Reuse) with its reason. Offers the existing HTML report on request and publication only when Atlassian Artifacts is available and requested. Use for whether anyone is already working on something, whether it has been tried, who else is building it, duplication checks, or /before-you-start. For dependencies, use dependency-map."
 ---
 
 # Before you start
@@ -17,7 +17,7 @@ This skill selects "Answer-first delivery" in `teamwork-graph-context`: gather a
 
 - **It answers "is anyone already doing this?"** The input is always an idea, a plan or a project. People appear only as the owners and contributors of an effort, as its records name them.
 - **It never judges an effort or its people.** Classes say how close an effort is to the idea, not whether it's good. Don't say an effort failed, stalled or was abandoned unless a person wrote that in its record. Never rank or describe owners by seniority.
-- **It leaves out the user's own work.** The user is never shown as an effort's owner, and the user's own items are dropped (see Step 3).
+- **It leaves out the user's own work.** The user is never shown as an effort's owner, and the user's own items are dropped (see `references/discovery.md`).
 - **Who's asking doesn't change the card.** Call `atlassianUserInfo` once, only to recognise the user's own work. Make no manager or reporting-line lookups: don't call `getPeopleInfo` with `manager` or `directReports`, and don't use `getWorkPortfolio` or `getCollaborators`, which describe people rather than an idea.
 - **It doesn't decide for the user.** The move is a recommendation from the records, labelled "Suggested". The user decides whether to start.
 
@@ -45,8 +45,8 @@ Keep the reference's classification, ranking and evidence requirements. Label in
 
 ## Answer
 
-- Lead with Step 7's headline and verdict, and restate the idea in one sentence.
-- Show up to 4 efforts checked in Step 5, in the established ranking. For each, retain what its records say it does, its overlap class and main difference, recorded status, owner label and contributors, and the suggested move with its evidence-based reason. Keep Linked evidence and Found by search evidence separate, with ordinary Markdown links.
+- Lead with the headline and verdict from `references/assessment.md`, and restate the idea in one sentence.
+- Show up to 4 efforts confirmed in item 4 above, in the established ranking. For each, retain what its records say it does, its overlap class and main difference, recorded status, owner label and contributors, and the suggested move with its evidence-based reason. Keep Linked evidence and Found by search evidence separate, with ordinary Markdown links.
 - Include the suggested first message when there is a top effort, labelled Suggested. Keep it as draft text; do not send it. Include names that matched but could not be checked, if any.
 - In Sources and limitations, retain the searched apps and terms, echo-pass coverage, candidate and result counts, own-item exclusions, caps and gaps required by the report's sources footer. For Nothing close found, say which words were searched and suggest one other name the work might go by; never claim that no similar effort exists.
 
