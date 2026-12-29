@@ -12,6 +12,7 @@ import { validateAgentSkills } from "./agent-skills.mjs";
 const agentPluginNamePattern = /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/;
 const agentPluginSchema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const agentMcpSchema = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
+const ipv4LoopbackPattern = /^127(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 
 export function validateRemoteMcpServer(validation, server, context) {
   validateAllowedKeys(validation, server, ["type", "url", "headers"], context);
@@ -26,7 +27,7 @@ export function validateRemoteMcpServer(validation, server, context) {
       const parsedUrl = new URL(server.url);
       const isLoopback =
         parsedUrl.hostname === "localhost" ||
-        parsedUrl.hostname.startsWith("127.") ||
+        ipv4LoopbackPattern.test(parsedUrl.hostname) ||
         parsedUrl.hostname === "[::1]";
       if (
         (parsedUrl.protocol !== "https:" && !(parsedUrl.protocol === "http:" && isLoopback)) ||

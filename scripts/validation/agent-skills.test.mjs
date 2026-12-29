@@ -76,3 +76,10 @@ description: Test description
 
   assert.ok(validation.errors.some((error) => error.includes('must match its parent directory "test-skill"')));
 });
+
+test("isSafeRelativePath rejects URL schemes", async () => {
+  const { isSafeRelativePath } = await import("./common.mjs");
+  assert.equal(isSafeRelativePath("https://example.com/skill"), false);
+  assert.equal(isSafeRelativePath("http://example.com/skill"), false);
+  assert.equal(isSafeRelativePath("./skills/triage-issue/SKILL.md"), true);
+});

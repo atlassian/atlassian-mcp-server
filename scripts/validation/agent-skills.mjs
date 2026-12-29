@@ -12,13 +12,13 @@ function normalizeNewlines(content) {
 export function parseFrontmatter(content) {
   const normalized = normalizeNewlines(content);
   if (!normalized.startsWith("---\n")) {
-    return { fields: null, error: "is missing YAML frontmatter" };
+    return { fields: null, error: "is missing YAML frontmatter", closingIndex: -1 };
   }
 
   const lines = normalized.split("\n");
   const closingIndex = lines.findIndex((line, index) => index > 0 && /^---[\t ]*$/.test(line));
   if (closingIndex < 0) {
-    return { fields: null, error: "has unterminated YAML frontmatter" };
+    return { fields: null, error: "has unterminated YAML frontmatter", closingIndex: -1 };
   }
 
   const document = parseDocument(lines.slice(1, closingIndex).join("\n"), {
@@ -26,20 +26,20 @@ export function parseFrontmatter(content) {
   });
   if (document.errors.length > 0) {
     const detail = document.errors[0].message.replace(/\s+/g, " ").trim();
-    return { fields: null, error: `contains invalid YAML frontmatter (${detail})` };
+    return { fields: null, error: `contains invalid YAML frontmatter (${detail})`, closingIndex };
   }
 
   let fields;
   try {
     fields = document.toJS();
   } catch (error) {
-    return { fields: null, error: `contains invalid YAML frontmatter (${error.message})` };
+    return { fields: null, error: `contains invalid YAML frontmatter (${error.message})`, closingIndex };
   }
   if (!isPlainObject(fields)) {
-    return { fields: null, error: "has YAML frontmatter that must be a mapping" };
+    return { fields: null, error: "has YAML frontmatter that must be a mapping", closingIndex };
   }
 
-  return { fields, error: null };
+  return { fields, error: null, closingIndex };
 }
 
 export async function validateSkillSize(validation, filePath) {
@@ -48,16 +48,17 @@ export async function validateSkillSize(validation, filePath) {
   }
 
   const content = normalizeNewlines(await fs.readFile(filePath, "utf8")).replace(/\n$/, "");
+  const lines = content.split("\n");
   const relativeFile = path.relative(validation.repoRoot, filePath);
-  if (content.split("\n").length > 500) {
+  if (lines.length > 500) {
     addError(validation, `Gemini Agent: skill must be at most 500 lines: ${relativeFile}.`);
   }
 
-  const { error } = parseFrontmatter(content);
+  const { error, closingIndex } = parseFrontmatter(content);
   if (error) {
     return; // Agent Skills validation reports malformed frontmatter.
   }
-  const body = content.replace(/^---\n[\s\S]*?\n---[\t ]*(?:\n|$)/, "").trim();
+  const body = lines.slice(closingIndex + 1).join("\n").trim();
   const words = body ? body.split(/\s+/).length : 0;
   if (words >= 3000) {
     addError(validation, `Gemini Agent: skill body must be under 3000 words: ${relativeFile}.`);
