@@ -304,7 +304,7 @@ For a deeper overview of the security model and admin controls, see:
 3. Once authorized, the client streams contextual data and receives real-time responses from your connected Atlassian products.
 
 > [!WARNING]
-> **After 30 June 2026, the legacy Server-Sent Events endpoint (`https://mcp.atlassian.com/v1/sse`) will no longer be supported.** Update any custom clients configured to use `/sse` so they point to `/mcp` — preferably `https://mcp.atlassian.com/v2/mcp`.
+> **As of 30 June 2026, the legacy Server-Sent Events endpoint (`https://mcp.atlassian.com/v1/sse`) is no longer supported.** Update any custom clients configured to use `/sse` so they point to `/mcp` — preferably `https://mcp.atlassian.com/v2/mcp`.
 
 > [!NOTE]
 > Clients that can't complete authentication after the move to v2 tools may need to clear cached client IDs or `.well-known` credentials.
@@ -426,7 +426,7 @@ If you're an admin preparing your organization to use the Atlassian MCP Server, 
 * **"You don't have permission to connect from this IP address. Please ask your admin for access."**
   This usually indicates that IP allowlisting is enabled and the request's source IP address isn't allowed to access the relevant app via the Atlassian MCP Server. Ask your site, organization, or Bitbucket workspace administrator to review the applicable IP allowlist.
 
-  Hosted AI clients can send requests from the AI provider's outbound IP addresses rather than the user's corporate network or VPN. Being on an allowed VPN may therefore be insufficient. Ask your administrator to review the provider's published outbound IP ranges and approve the required access. For OpenAI-hosted connectors, see [OpenAI's IP egress guidance](https://developers.openai.com/api/docs/guides/ip-addresses). Local MCP connections can use the local network's outbound IP address. See [how IP allowlisting works with Atlassian MCP](https://support.atlassian.com/security-and-access-policies/docs/control-atlassian-mcp-server-settings/#How-IP-allowlisting-works-with-Atlassian-MCP).
+  Hosted AI clients can send requests from the AI provider's outbound IP addresses rather than the user's corporate network or VPN. Being on an allowed VPN may therefore be insufficient. Ask your administrator to review the provider's published outbound IP ranges and approve the required access. For OpenAI-hosted connectors, see [OpenAI's IP egress guidance](https://developers.openai.com/api/docs/guides/ip-addresses). Local MCP connections can use the local network's outbound IP address. See [how IP allowlisting works with Atlassian MCP](https://support.atlassian.com/security-and-access-policies/docs/control-atlassian-rovo-mcp-server-settings/#How-IP-allowlisting-works-with-Atlassian-MCP).
 * **OAuth sign-in succeeds, but tool calls return 403.**
   Successful sign-in does not guarantee that tool calls will pass IP restrictions. A 403 can also indicate insufficient scopes, app permissions, or another access policy. Confirm the denial reason before changing an IP allowlist.
 

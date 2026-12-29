@@ -4,6 +4,18 @@ The skills in this directory target the **Atlassian Rovo MCP v2** endpoint,
 `https://mcp.atlassian.com/v2/mcp`. They are what every packaged plugin installs, and each one
 lives at `skills/<name>/SKILL.md` per the [Agent Skills](https://agent-plugins.org/) convention.
 
+## Core workflow skills
+
+| Skill | Use it to |
+| --- | --- |
+| [`atlassian-mcp-code-search`](atlassian-mcp-code-search/SKILL.md) | Search and read source code across connected repositories via Atlassian MCP. |
+| [`capture-tasks-from-meeting-notes`](capture-tasks-from-meeting-notes/SKILL.md) | Extract action items from meeting notes and create assigned Jira tasks. |
+| [`generate-status-report`](generate-status-report/SKILL.md) | Generate project status reports from Jira and publish them to Confluence. |
+| [`jira-sprint-dashboard`](jira-sprint-dashboard/SKILL.md) | Build visual Jira sprint, standup, WIP, or delivery dashboards. |
+| [`search-company-knowledge`](search-company-knowledge/SKILL.md) | Search Confluence, Jira, and internal docs for cited answers. |
+| [`spec-to-backlog`](spec-to-backlog/SKILL.md) | Turn Confluence specification pages into Jira Epics and child tickets. |
+| [`triage-issue`](triage-issue/SKILL.md) | Check for duplicate bugs in Jira and file or comment on matching issues. |
+
 ## Additional MCP skills
 
 These workflows answer in the conversation first. They offer an HTML report when requested,
