@@ -26,6 +26,28 @@ export async function validateRepository(repoRoot) {
     addError(validation, "Agent Plugins mcp.json and native .mcp.json endpoints must match.");
   }
 
+  const geminiEndpoint =
+    clientManifests.geminiManifest?.mcpServers?.["atlassian-rovo-mcp-server"]?.url;
+  if (
+    typeof portableEndpoint === "string" &&
+    typeof geminiEndpoint === "string" &&
+    portableEndpoint !== geminiEndpoint
+  ) {
+    addError(validation, "Agent Plugins mcp.json and gemini-extension.json endpoints must match.");
+  }
+
+  const serverRemotes = clientManifests.serverManifest?.remotes;
+  if (
+    typeof portableEndpoint === "string" &&
+    Array.isArray(serverRemotes) &&
+    !serverRemotes.some((remote) => remote?.url === portableEndpoint)
+  ) {
+    addError(
+      validation,
+      `MCP registry server.json.remotes must include the Agent Plugins endpoint "${portableEndpoint}".`
+    );
+  }
+
   await validateCursorFormats(validation, repoRoot, portableName);
   return {
     errors: [...validation.errors],

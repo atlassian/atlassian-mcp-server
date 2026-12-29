@@ -86,6 +86,24 @@ test("contained Windows-style cwd paths pass validation", () => {
   assert.deepEqual(validation.errors, []);
 });
 
+test("non-loopback 127.* hostnames are rejected over plain HTTP", () => {
+  const validation = validateRemote({
+    type: "streamable-http",
+    url: "http://127.evil.com/mcp",
+  });
+
+  assert.ok(validation.errors.some((error) => error.includes("remote URL requirements")));
+});
+
+test("valid IPv4 loopback URLs are allowed over plain HTTP", () => {
+  const validation = validateRemote({
+    type: "streamable-http",
+    url: "http://127.0.0.1:8080/mcp",
+  });
+
+  assert.deepEqual(validation.errors, []);
+});
+
 const invalidRootValues = [null, false, true, 0, 1, "", "value", []];
 for (const [fileName, expectedError] of [
   ["plugin.json", "Agent Plugins manifest must contain a JSON object."],

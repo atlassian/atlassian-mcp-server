@@ -17,6 +17,7 @@ const fixtureEntries = [
   "gemini-extension.json",
   "mcp.json",
   "plugin.json",
+  "server.json",
   "skills",
 ];
 

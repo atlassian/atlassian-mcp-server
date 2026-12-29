@@ -94,10 +94,7 @@ export function isSafeRelativePath(value) {
   if (typeof value !== "string" || value.length === 0) {
     return false;
   }
-  if (value.startsWith("http://") || value.startsWith("https://")) {
-    return true;
-  }
-  if (path.isAbsolute(value)) {
+  if (path.isAbsolute(value) || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)) {
     return false;
   }
   const normalized = path.posix.normalize(value.replace(/\\/g, "/"));

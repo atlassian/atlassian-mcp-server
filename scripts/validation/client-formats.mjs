@@ -21,21 +21,25 @@ export async function validateOtherClientManifests(validation, pluginDir) {
     path.join(pluginDir, ".claude-plugin", "plugin.json"),
     "Claude plugin manifest"
   );
-  if (claudeManifest) {
-    if (typeof claudeManifest.name !== "string" || !pluginNamePattern.test(claudeManifest.name)) {
-      addError(validation, "Claude plugin manifest.name is invalid.");
-    }
-    for (const field of ["mcpServers", "skills"]) {
-      if (typeof claudeManifest[field] !== "string") {
-        addError(validation, `Claude plugin manifest.${field} must be a relative path string.`);
-      } else {
-        await validateReferencedPath(
-          validation,
-          pluginDir,
-          field,
-          claudeManifest[field],
-          "Claude plugin"
-        );
+  if (claudeManifest !== undefined) {
+    if (!isPlainObject(claudeManifest)) {
+      addError(validation, "Claude plugin manifest must contain a JSON object.");
+    } else {
+      if (typeof claudeManifest.name !== "string" || !pluginNamePattern.test(claudeManifest.name)) {
+        addError(validation, "Claude plugin manifest.name is invalid.");
+      }
+      for (const field of ["mcpServers", "skills"]) {
+        if (typeof claudeManifest[field] !== "string") {
+          addError(validation, `Claude plugin manifest.${field} must be a relative path string.`);
+        } else {
+          await validateReferencedPath(
+            validation,
+            pluginDir,
+            field,
+            claudeManifest[field],
+            "Claude plugin"
+          );
+        }
       }
     }
   }
@@ -45,11 +49,12 @@ export async function validateOtherClientManifests(validation, pluginDir) {
     path.join(pluginDir, ".claude-plugin", "marketplace.json"),
     "Claude marketplace manifest"
   );
-  if (
-    claudeMarketplace &&
-    (!Array.isArray(claudeMarketplace.plugins) || claudeMarketplace.plugins.length === 0)
-  ) {
-    addError(validation, "Claude marketplace manifest.plugins must be a non-empty array.");
+  if (claudeMarketplace !== undefined) {
+    if (!isPlainObject(claudeMarketplace)) {
+      addError(validation, "Claude marketplace manifest must contain a JSON object.");
+    } else if (!Array.isArray(claudeMarketplace.plugins) || claudeMarketplace.plugins.length === 0) {
+      addError(validation, "Claude marketplace manifest.plugins must be a non-empty array.");
+    }
   }
 
   const geminiPlugin = await readJsonFile(
@@ -66,7 +71,7 @@ export async function validateOtherClientManifests(validation, pluginDir) {
           addError(validation, `Gemini Agent plugin manifest.${field} must be a non-empty string.`);
         }
       }
-      if (geminiPlugin.name !== claudeManifest?.name) {
+      if (isPlainObject(claudeManifest) && geminiPlugin.name !== claudeManifest.name) {
         addError(validation, "Gemini Agent and Claude plugin names must match.");
       }
       if (geminiPlugin.mcpServers !== "./.mcp.json") {
@@ -75,10 +80,14 @@ export async function validateOtherClientManifests(validation, pluginDir) {
       if (!Array.isArray(geminiPlugin.skills) || geminiPlugin.skills.length === 0) {
         addError(validation, "Gemini Agent plugin manifest.skills must be a non-empty array.");
       } else {
+        const seenSkills = new Set();
         for (const skill of geminiPlugin.skills) {
           if (typeof skill !== "string" || !/^\.\/skills\/[^/]+\/SKILL\.md$/.test(skill)) {
             addError(validation, "Gemini Agent skills must reference root-level ./skills/<name>/SKILL.md files.");
+          } else if (seenSkills.has(skill)) {
+            addError(validation, `Gemini Agent plugin manifest.skills contains duplicate entry "${skill}".`);
           } else {
+            seenSkills.add(skill);
             await validateReferencedPath(validation, pluginDir, "skills", skill, "Gemini Agent plugin");
             await validateSkillSize(validation, path.resolve(pluginDir, skill));
           }
@@ -92,12 +101,16 @@ export async function validateOtherClientManifests(validation, pluginDir) {
     path.join(pluginDir, "gemini-extension.json"),
     "Gemini extension manifest"
   );
-  if (geminiManifest) {
-    if (typeof geminiManifest.name !== "string" || geminiManifest.name.length === 0) {
-      addError(validation, "Gemini extension manifest.name must be a non-empty string.");
-    }
-    if (!isPlainObject(geminiManifest.mcpServers)) {
-      addError(validation, "Gemini extension manifest.mcpServers must be an object.");
+  if (geminiManifest !== undefined) {
+    if (!isPlainObject(geminiManifest)) {
+      addError(validation, "Gemini extension manifest must contain a JSON object.");
+    } else {
+      if (typeof geminiManifest.name !== "string" || geminiManifest.name.length === 0) {
+        addError(validation, "Gemini extension manifest.name must be a non-empty string.");
+      }
+      if (!isPlainObject(geminiManifest.mcpServers)) {
+        addError(validation, "Gemini extension manifest.mcpServers must be an object.");
+      }
     }
   }
 
@@ -106,11 +119,28 @@ export async function validateOtherClientManifests(validation, pluginDir) {
     path.join(pluginDir, ".mcp.json"),
     "Native MCP client configuration"
   );
-  if (nativeMcpConfig && !isPlainObject(nativeMcpConfig.mcpServers)) {
-    addError(validation, "Native .mcp.json.mcpServers must be an object.");
+  if (nativeMcpConfig !== undefined) {
+    if (!isPlainObject(nativeMcpConfig)) {
+      addError(validation, "Native .mcp.json must contain a JSON object.");
+    } else if (!isPlainObject(nativeMcpConfig.mcpServers)) {
+      addError(validation, "Native .mcp.json.mcpServers must be an object.");
+    }
   }
 
-  return { claudeManifest, geminiManifest, nativeMcpConfig };
+  const serverManifest = await readJsonFile(
+    validation,
+    path.join(pluginDir, "server.json"),
+    "MCP registry manifest"
+  );
+  if (serverManifest !== undefined) {
+    if (!isPlainObject(serverManifest)) {
+      addError(validation, "MCP registry manifest server.json must contain a JSON object.");
+    } else if (!Array.isArray(serverManifest.remotes) || serverManifest.remotes.length === 0) {
+      addError(validation, "MCP registry manifest server.json.remotes must be a non-empty array.");
+    }
+  }
+
+  return { claudeManifest, geminiManifest, nativeMcpConfig, serverManifest };
 }
 
 function resolveMarketplaceSource(source, pluginRoot) {
