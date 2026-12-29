@@ -88,11 +88,11 @@ def page(title, body, width=WIDTH):
 
 
 def unfilled(out):
-    """The {n} link placeholders left in the page's text, outside its CSS and script.
+    """The {n} link placeholders left in the page's text, outside its CSS, script, and code blocks.
 
         unfilled(html)  # ["{1}"] when a text field had fewer links than placeholders
     """
-    out = re.sub(r'<(style|script)\b[^>]*>.*?</\1\s*>', '', out, flags=re.I | re.S)
+    out = re.sub(r'<(style|script|pre|code)\b[^>]*>.*?</\1\s*>', '', out, flags=re.I | re.S)
     return sorted(set(re.findall(r'\{\d+\}', out)))
 
 

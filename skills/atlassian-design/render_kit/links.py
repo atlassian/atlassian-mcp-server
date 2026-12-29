@@ -79,9 +79,9 @@ def text(item, key='text'):
         return inline_code(e(item))
     t = inline_code(e(item.get(key, '')))
     ls = item.get('links') or ([item['link']] if item.get('link') else [])
-    for i, l in enumerate(ls):
-        t = t.replace('{' + str(i) + '}', link(l))
-    return t
+    if not ls:
+        return t
+    return re.sub(r'\{(\d+)\}', lambda m: link(ls[int(m.group(1))]) if int(m.group(1)) < len(ls) else m.group(0), t)
 
 
 def texts(x):

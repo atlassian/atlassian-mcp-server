@@ -1,5 +1,7 @@
 """Smart links as frame 6:2977 draws them, with their app's logo, a row of them, and text fields with links in
 them. CSS: links.css."""
+import re
+
 from .glyphs import glyph
 from .logos import LOGOS, logo
 from .lozenge import lozenge
@@ -82,6 +84,7 @@ def text(item, key='text'):
     if isinstance(item.get(key), dict):
         return text(item[key])
     t = inline_code(e(item.get(key, '')))
-    for i, l in enumerate(item.get('links') or ([item['link']] if item.get('link') else [])):
-        t = t.replace('{' + str(i) + '}', link(l))
-    return t
+    ls = item.get('links') or ([item['link']] if item.get('link') else [])
+    if not ls:
+        return t
+    return re.sub(r'\{(\d+)\}', lambda m: link(ls[int(m.group(1))]) if int(m.group(1)) < len(ls) else m.group(0), t)
