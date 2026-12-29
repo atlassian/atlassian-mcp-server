@@ -148,7 +148,7 @@ available estimate/story point field.
 Jira search defaults to a compact view, so a sprint dashboard built from it will
 look sprint-less even when the sprint is active. To get them, either pass
 `view: "evidence"` (or `"full"`), or request this site's `customfield_*` IDs
-explicitly. the IDs differ per Cloud site. Custom field values come back under
+explicitly; the IDs differ per Cloud site. Custom field values come back under
 `fields.customFields`, not as top-level `customfield_*` keys.
 
 Start with `maxResults: 100`. For complete sprint, board, or filter dashboards,

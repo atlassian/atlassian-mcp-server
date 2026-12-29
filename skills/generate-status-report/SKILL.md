@@ -183,14 +183,14 @@ getContentFormatGuide(
 )
 ```
 
-Never skip the body because the guidance failed to load. load it first, then build a real body.
+Never skip the body because the guidance failed to load: load it first, then build a real body.
 
 **Then load the space instructions.** Spaces can carry durable authoring guidance that is
 authoritative and overrides authoring defaults on conflict. Apply this decision rule:
 
 1. Skip this step only if a `getConfluenceContent` call for content in the target space returned
    `metadata.hasSpaceInstructions=false`.
-2. Otherwise. true or unknown. call `getConfluenceSpace` once before authoring:
+2. Otherwise (true or unknown), call `getConfluenceSpace` once before authoring:
 
 ```
 getConfluenceSpace(
@@ -200,7 +200,7 @@ getConfluenceSpace(
 ```
 
 3. Apply any returned `spaceInstructions`. If a successful response omits them, no instructions
-   are configured. author with defaults and do not block.
+   are configured; author with defaults and do not block.
 
 Reuse the result for the rest of the task: do not call `getConfluenceSpace` again for the same
 space, and do not follow it with a separate `getConfluenceSpaceInstructions` call.
@@ -296,7 +296,7 @@ updateConfluenceContent(
 ```
 
 > Concurrency note: the `snapshotToken` ties your edit to the version you read. Do not reuse a
-> stale token across edits. re-read the content with `getConfluenceContent` before each update.
+> stale token across edits: re-read the content with `getConfluenceContent` before each update.
 
 ## Complete Example Workflow
 

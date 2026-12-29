@@ -77,7 +77,7 @@ Stop gathering when every shown dependency has a state, a source, an owner (or "
 
 For each Not recorded dependency, and each Related one with a known direction, prepare the write that fits. Present these offers after the conversational answer, and do not make a write without a yes:
 - **Both sides are Jira work items:** `createJiraIssueLink` with type Blocks.
-- **Jira to a third-party item** (a GitHub issue, a Slack thread): `createJiraIssueRemoteIssueLink`.
+- **Jira to a third-party item** (a GitHub issue, a Slack thread): remote issue link creation (`createJiraIssueRemoteIssueLink`) is not currently available on the hosted MCP server, so tell the user which web link to add in Jira (only `getJiraIssueRemoteIssueLinks` is available for reading).
 - **A project and a Slack thread or doc:** `addConnectionsToProjects` with type `EXTERNAL_LINK`.
 - **Project to project:** there's no MCP write for project dependencies yet. Tell the user which dependency to add in Projects, and on which side.
 

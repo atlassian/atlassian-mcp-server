@@ -152,7 +152,7 @@ If similar resolved issues are found:
 
 **Extract relevant information:**
 - Who fixed it? (assignee on resolved issues)
-- How was it fixed? (resolution comment or linked PRs)
+- How was it fixed? (check linked PRs, and call `listJiraIssueComments` because `getJiraIssue` does not return comment bodies)
 - When was it fixed? (resolution date)
 - Has it regressed? (any reopened issues)
 

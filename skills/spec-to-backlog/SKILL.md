@@ -52,7 +52,7 @@ searchConfluence(
 ```
 
 > **Do not put CQL into `search`.** The `search` tool is Rovo semantic search and takes natural
-> language, not query syntax. passing CQL to it will miss the page. Use `search` only for
+> language, not query syntax: passing CQL to it will miss the page. Use `search` only for
 > natural-language discovery (`query="one-click checkout spec"`), and `searchConfluence` when you
 > want a title or type filter.
 
