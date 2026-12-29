@@ -89,8 +89,8 @@ def build_project_query(
         priority_list = '", "'.join(priorities)
         conditions.append(f'priority IN ("{priority_list}")')
     
-    if days_back:
-        if not isinstance(days_back, int) or days_back < 0:
+    if days_back is not None:
+        if isinstance(days_back, bool) or not isinstance(days_back, int) or days_back < 0:
             raise ValueError(f"days_back must be a non-negative integer, got: {days_back}")
         conditions.append(f'updated >= -{days_back}d')
     
@@ -133,7 +133,7 @@ def build_completed_query(
     """Build query for recently completed issues."""
     project_key = sanitize_jql_value(project_key)
     
-    if not isinstance(days_back, int) or days_back < 0:
+    if isinstance(days_back, bool) or not isinstance(days_back, int) or days_back < 0:
         raise ValueError(f"days_back must be a non-negative integer, got: {days_back}")
     
     return (
