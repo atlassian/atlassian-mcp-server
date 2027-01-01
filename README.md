@@ -158,6 +158,7 @@ The Atlassian MCP Server works with a growing list of MCP-compatible clients:
 | Docker | [Docker MCP Catalog and Toolkit](https://docs.docker.com/ai/mcp-catalog-and-toolkit/) |
 | Kiro and other Agent Plugins clients | [Kiro Powers documentation](https://kiro.dev/docs/powers/create/) |
 | Amazon Quick Suite | [MCP integration guide](https://docs.aws.amazon.com/quicksuite/latest/userguide/mcp-integration.html) |
+| Agent Foundation (a13n) | [Atlassian integration guide](https://a13n.dev/integrations/atlassian/) (`https://mcp.atlassian.com/v2/mcp`, Bearer auth via `ATLASSIAN_AUTHORIZATION`) |
 
 The Atlassian MCP Server also supports any **local MCP-compatible client** that can run on `localhost` and connect to the server via the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) proxy. This enables custom or third-party integrations that follow the MCP specification.
 
