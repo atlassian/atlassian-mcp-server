@@ -85,11 +85,13 @@ def _collapse(nodes):
     if rest:
         word = 'on track' if all(d['state'] == 'on-track' for d in rest) else 'more'
         shown.append({'title': f'+{len(rest)} {word}', 'state': 'on-track' if word == 'on track' else 'unknown',
-                      'collapsed': f'{len(rest)} more dependencies, see the list below', 'team': 'See the list', 'source': 'recorded'})
+                      'collapsed': f'{len(rest)} more dependencies, see the list below', 'team': 'See the list', 'source': 'recorded',
+                      'ids': [d['id'] for d in rest if d.get('id')]})
     if done:
         shown.append({'title': f'{len(done)} done', 'state': 'done', 'source': 'recorded',
                       'collapsed': f'{len(done)} done dependenc{"y" if len(done) == 1 else "ies"}, see the list below',
-                      'team': ', '.join(dict.fromkeys(d.get('team') or 'No team' for d in done))})
+                      'team': ', '.join(dict.fromkeys(d.get('team') or 'No team' for d in done)),
+                      'ids': [d['id'] for d in done if d.get('id')]})
     return shown
 
 
@@ -203,8 +205,10 @@ def _wide(anchor, cols, hop2, kind, title, desc):
         y0 = cy - colh(len(nodes)) / 2
         for i, d in enumerate(nodes):
             y = y0 + i * (NH + RG)
-            if d.get('id'):
-                ypos[d['id']] = y
+            # A collapsed node stands in for its dependencies, so second-hop arrows that feed them end on it.
+            for fed in [d.get('id'), *d.get('ids', [])]:
+                if fed:
+                    ypos[fed] = y
             parts.append(_node(d, X[key], y, W, NH))
             py = ay + 14 + (AH - 28) * (i + 0.5) / len(nodes)
             if side == 'upstream':
